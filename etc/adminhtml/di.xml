@@ -1,0 +1,59 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Mageplaza
+ *
+ * NOTICE OF LICENSE
+ *
+ * This source file is subject to the Mageplaza.com license that is
+ * available through the world-wide-web at this URL:
+ * https://www.mageplaza.com/LICENSE.txt
+ *
+ * DISCLAIMER
+ *
+ * Do not edit or add to this file if you wish to upgrade this extension to newer
+ * version in the future.
+ *
+ * @category    Mageplaza
+ * @package     Mageplaza_UnitPrice
+ * @copyright   Copyright (c) Mageplaza (https://www.mageplaza.com/)
+ * @license     https://www.mageplaza.com/LICENSE.txt
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <virtualType name="Mageplaza\UnitPrice\Model\Config\Source\ReferenceUnit\Weight" type="Mageplaza\UnitPrice\Model\Config\Source\ReferenceUnit">
+        <arguments>
+            <argument name="group" xsi:type="string">weight</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Mageplaza\UnitPrice\Model\Config\Source\ReferenceUnit\Volume" type="Mageplaza\UnitPrice\Model\Config\Source\ReferenceUnit">
+        <arguments>
+            <argument name="group" xsi:type="string">volume</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Mageplaza\UnitPrice\Model\Config\Source\ReferenceUnit\Length" type="Mageplaza\UnitPrice\Model\Config\Source\ReferenceUnit">
+        <arguments>
+            <argument name="group" xsi:type="string">length</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Mageplaza\UnitPrice\Model\Config\Source\ReferenceUnit\Area" type="Mageplaza\UnitPrice\Model\Config\Source\ReferenceUnit">
+        <arguments>
+            <argument name="group" xsi:type="string">area</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Mageplaza\UnitPrice\Model\Config\Source\ReferenceUnit\Piece" type="Mageplaza\UnitPrice\Model\Config\Source\ReferenceUnit">
+        <arguments>
+            <argument name="group" xsi:type="string">piece</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\Pool">
+        <arguments>
+            <argument name="modifiers" xsi:type="array">
+                <item name="mp_unit_price_fields" xsi:type="array">
+                    <item name="class" xsi:type="string">Mageplaza\UnitPrice\Ui\DataProvider\Product\Form\Modifier\UnitFields</item>
+                    <item name="sortOrder" xsi:type="number">1000</item>
+                </item>
+            </argument>
+        </arguments>
+    </virtualType>
+</config>
