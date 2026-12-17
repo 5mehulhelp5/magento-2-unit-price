@@ -1,0 +1,33 @@
+# Mageplaza
+#
+# NOTICE OF LICENSE
+#
+# This source file is subject to the Mageplaza.com license that is
+# available through the world-wide-web at this URL:
+# https://www.mageplaza.com/LICENSE.txt
+#
+# DISCLAIMER
+#
+# Do not edit or add to this file if you wish to upgrade this extension to newer
+# version in the future.
+#
+# @category    Mageplaza
+# @package     Mageplaza_UnitPrice
+# @copyright   Copyright (c) Mageplaza (https://www.mageplaza.com/)
+# @license     https://www.mageplaza.com/LICENSE.txt
+
+type MpUnitPrice @doc(description: "The price of a product or cart item expressed per reference unit, for example 8.00 EUR per 1 kg.") {
+    value: Money! @doc(description: "The unit price. It follows the tax display setting of the store: including tax for Including and Both, excluding tax for Excluding.")
+    value_excl_tax: Money @doc(description: "The unit price excluding tax. Only returned when the store displays prices both including and excluding tax, otherwise null.")
+    reference_qty: Float! @doc(description: "The reference quantity the unit price refers to, for example 1 or 100.")
+    reference_unit: String! @doc(description: "The code of the reference unit, for example kg, l, m, m2 or piece.")
+    label: String! @doc(description: "The unit price text exactly as displayed on the storefront, for example €8.00 / 1 kg.")
+}
+
+interface ProductInterface {
+    mp_unit_price: MpUnitPrice @resolver(class: "Mageplaza\\UnitPrice\\Model\\Resolver\\ProductUnitPrice") @doc(description: "The unit price of the product (price per reference unit). Null when the product has no net content, unit price is disabled for it, or it is not eligible.")
+}
+
+interface CartItemInterface {
+    mp_unit_price: MpUnitPrice @resolver(class: "Mageplaza\\UnitPrice\\Model\\Resolver\\CartItemUnitPrice") @doc(description: "The unit price of the cart item (price per reference unit). Null when not eligible.")
+}

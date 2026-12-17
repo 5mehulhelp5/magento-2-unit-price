@@ -32,35 +32,30 @@
                 <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
                     <label>Enable</label>
                     <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
-                    <comment><![CDATA[Set to No to hide unit prices in this scope. Whether prices include or exclude tax follows <strong>Stores &gt; Configuration &gt; Sales &gt; Tax &gt; Price Display Settings</strong>.]]></comment>
+                    <comment><![CDATA[Select <b>Yes</b> to enable this module.]]></comment>
                 </field>
             </group>
             <group id="reference" translate="label" type="text" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
                 <label>Reference Units</label>
-                <field id="weight" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
-                    <label>Weight Reference Unit</label>
+                <field id="weight" translate="label" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Weight</label>
                     <source_model>Mageplaza\UnitPrice\Model\Config\Source\ReferenceUnit\Weight</source_model>
-                    <comment>Germany: use 1 kg.</comment>
                 </field>
-                <field id="volume" translate="label comment" type="select" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
-                    <label>Volume Reference Unit</label>
+                <field id="volume" translate="label" type="select" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Volume</label>
                     <source_model>Mageplaza\UnitPrice\Model\Config\Source\ReferenceUnit\Volume</source_model>
-                    <comment>Germany: use 1 l.</comment>
                 </field>
-                <field id="length" translate="label comment" type="select" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
-                    <label>Length Reference Unit</label>
+                <field id="length" translate="label" type="select" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Length</label>
                     <source_model>Mageplaza\UnitPrice\Model\Config\Source\ReferenceUnit\Length</source_model>
-                    <comment>Unit price is shown per this length.</comment>
                 </field>
-                <field id="area" translate="label comment" type="select" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
-                    <label>Area Reference Unit</label>
+                <field id="area" translate="label" type="select" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Area</label>
                     <source_model>Mageplaza\UnitPrice\Model\Config\Source\ReferenceUnit\Area</source_model>
-                    <comment>Unit price is shown per this area.</comment>
                 </field>
-                <field id="piece" translate="label comment" type="select" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
-                    <label>Piece Reference Unit</label>
+                <field id="piece" translate="label" type="select" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Piece</label>
                     <source_model>Mageplaza\UnitPrice\Model\Config\Source\ReferenceUnit\Piece</source_model>
-                    <comment>Unit price is shown per this number of pieces.</comment>
                 </field>
             </group>
         </section>

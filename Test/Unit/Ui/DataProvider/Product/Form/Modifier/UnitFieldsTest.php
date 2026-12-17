@@ -63,7 +63,7 @@ class UnitFieldsTest extends TestCase
 
     public function testNewProductUntouched(): void
     {
-        $in = [null => ['product' => []]];
+        $in = ['' => ['product' => []]];
         $this->assertSame($in, $this->modifier(null)->modifyData($in));
     }
 

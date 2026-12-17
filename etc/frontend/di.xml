@@ -1,0 +1,45 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Mageplaza
+ *
+ * NOTICE OF LICENSE
+ *
+ * This source file is subject to the Mageplaza.com license that is
+ * available through the world-wide-web at this URL:
+ * https://www.mageplaza.com/LICENSE.txt
+ *
+ * DISCLAIMER
+ *
+ * Do not edit or add to this file if you wish to upgrade this extension to newer
+ * version in the future.
+ *
+ * @category    Mageplaza
+ * @package     Mageplaza_UnitPrice
+ * @copyright   Copyright (c) Mageplaza (https://www.mageplaza.com/)
+ * @license     https://www.mageplaza.com/LICENSE.txt
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="Magento\Catalog\Pricing\Render\FinalPriceBox">
+        <plugin name="mp_unit_price_final_price_box" type="Mageplaza\UnitPrice\Plugin\Catalog\Pricing\Render\FinalPriceBox" sortOrder="20"/>
+    </type>
+    <type name="Magento\ConfigurableProduct\Block\Product\View\Type\Configurable">
+        <plugin name="mp_unit_price_configurable_json" type="Mageplaza\UnitPrice\Plugin\ConfigurableProduct\Block\Product\View\Type\Configurable"/>
+    </type>
+    <type name="Magento\Bundle\Block\Catalog\Product\View\Type\Bundle">
+        <plugin name="mp_unit_price_bundle_json" type="Mageplaza\UnitPrice\Plugin\Bundle\Block\Catalog\Product\View\Type\Bundle"/>
+    </type>
+    <type name="Magento\Checkout\CustomerData\ItemPoolInterface">
+        <plugin name="mp_unit_price_item_pool" type="Mageplaza\UnitPrice\Plugin\Checkout\CustomerData\ItemPool"/>
+    </type>
+    <type name="Magento\Checkout\CustomerData\Cart">
+        <plugin name="mp_unit_price_cart_section" type="Mageplaza\UnitPrice\Plugin\Checkout\CustomerData\Cart" sortOrder="100"/>
+    </type>
+    <type name="Magento\Checkout\Block\Cart\Item\Renderer">
+        <plugin name="mp_unit_price_cart_renderer" type="Mageplaza\UnitPrice\Plugin\Checkout\Block\Cart\Item\Renderer"/>
+    </type>
+    <type name="Hyva\Checkout\Magewire\Checkout\PriceSummary\CartItems">
+        <plugin name="mp_unit_price_hyva_cart_items" type="Mageplaza\UnitPrice\Plugin\Hyva\Checkout\CartItems"/>
+    </type>
+</config>

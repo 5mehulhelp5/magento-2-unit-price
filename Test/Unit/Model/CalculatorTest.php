@@ -655,6 +655,23 @@ class CalculatorTest extends TestCase
         $this->assertSame(9.6, $this->calculator->calculateForQuoteItem($item)->getValue());
     }
 
+    public function testQuoteItemExclConvertsAndRoundsLinePriceWithoutCalculationPrice(): void
+    {
+        $tax = $this->createStub(TaxConfig::class);
+        $tax->method('displayCartPricesInclTax')->willReturn(false);
+        $tax->method('displayCartPricesExclTax')->willReturn(true);
+        $this->taxConfig = $tax;
+        $this->rate = 0.875;
+        $item = $this->item($this->product('simple', $this->g500()), [
+            'price' => 3.0,
+            'calculation_price' => 3.0,
+            'price_incl_tax' => 2.63,
+            'qty' => 10,
+        ]);
+        $item->getQuote()->setQuoteCurrencyCode('GBP');
+        $this->assertSame(5.26, $this->makeCalculator($this->helper)->calculateForQuoteItem($item)->getValue());
+    }
+
     public function testQuoteItemUsesQuoteCurrency(): void
     {
         $item = $this->item($this->product('simple', $this->g500()));
@@ -899,142 +916,3 @@ class CalculatorTest extends TestCase
     }
 }
 
-/**
- * Minimal product double: data object with the few methods the calculator calls.
- */
-class FakeProduct extends DataObject
-{
-    /**
-     * @var mixed
-     */
-    public $priceInfo;
-
-    /**
-     * @var array code => value
-     */
-    public $customOptions = [];
-
-    /**
-     * @var FakeOption[]
-     */
-    public $options = [];
-
-    /**
-     * @var mixed
-     */
-    public $priceModel;
-
-    /**
-     * @var int
-     */
-    public $typeInstanceCalls = 0;
-
-    /**
-     * @return mixed
-     */
-    public function getPriceModel()
-    {
-        return $this->priceModel;
-    }
-
-    /**
-     * @return mixed
-     */
-    public function getTypeInstance()
-    {
-        $this->typeInstanceCalls++;
-
-        return null;
-    }
-
-    /**
-     * @return mixed
-     */
-    public function getPriceInfo()
-    {
-        return $this->priceInfo;
-    }
-
-    /**
-     * @param string $code
-     * @return DataObject|null
-     */
-    public function getCustomOption($code)
-    {
-        return isset($this->customOptions[$code]) ? new DataObject(['value' => $this->customOptions[$code]]) : null;
-    }
-
-    /**
-     * @param int|string $id
-     * @return FakeOption|null
-     */
-    public function getOptionById($id)
-    {
-        return $this->options[$id] ?? null;
-    }
-}
-
-/**
- * Minimal custom option double. A select option has values [id => [price, type]].
- */
-class FakeOption extends DataObject
-{
-    /**
-     * @var array
-     */
-    public $values = [];
-
-    /**
-     * @return string
-     */
-    public function getGroupByType()
-    {
-        return $this->getData('group');
-    }
-
-    /**
-     * @param int|string $id
-     * @return DataObject|null
-     */
-    public function getValueById($id)
-    {
-        if (!isset($this->values[$id])) {
-            return null;
-        }
-
-        return new class(['p' => $this->values[$id][0], 't' => $this->values[$id][1]]) extends DataObject {
-            /**
-             * @param bool $flag
-             * @return float
-             */
-            public function getPrice($flag = false)
-            {
-                return $this->getData('p');
-            }
-
-            /**
-             * @return string
-             */
-            public function getPriceType()
-            {
-                return $this->getData('t');
-            }
-        };
-    }
-
-    /**
-     * @return float
-     */
-    public function getPrice()
-    {
-        return $this->getData('price');
-    }
-
-    /**
-     * @return string
-     */
-    public function getPriceType()
-    {
-        return $this->getData('price_type');
-    }
-}

@@ -207,7 +207,7 @@ class Calculator
                 $item,
                 $product,
                 $incl,
-                (float) $item->getCalculationPrice(),
+                $this->getItemPriceExcl($item, $storeId, $currency),
                 (float) $item->getPrice(),
                 $data['qty'],
                 $data['code'],
@@ -465,6 +465,24 @@ class Calculator
         foreach ([Data::ATTR_QTY, Data::ATTR_TYPE, Data::ATTR_ENABLED] as $code) {
             $product->setData($code, $raw[$code] ?? null);
         }
+    }
+
+    /**
+     * @param \Magento\Quote\Model\Quote\Item\AbstractItem $item
+     * @param int $storeId
+     * @param string $currency
+     * @return float
+     */
+    private function getItemPriceExcl($item, $storeId, $currency)
+    {
+        $customPrice = $item->getCustomPrice();
+        if ($customPrice !== null && $customPrice !== '') {
+            return (float) $customPrice;
+        }
+
+        return (float) $this->priceCurrency->round(
+            $this->priceCurrency->convert((float) $item->getPrice(), $storeId, $currency)
+        );
     }
 
     /**
