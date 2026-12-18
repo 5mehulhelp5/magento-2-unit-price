@@ -1,9 +1,24 @@
 & when (@media-common = true) {
     .mp-unit-price {
-        font-size: .85em;
+        font-size: 1.4rem;
+        line-height: 1.4;
 
         &:empty {
             display: none;
         }
+    }
+
+    .product-item .price-box + .mp-unit-price {
+        margin: -20px 0 20px;
+        font-size: 1rem;
+    }
+
+    .product-info-price .price-box + .mp-unit-price {
+        margin: -8px 0 10px;
+    }
+
+    #checkout-review-table .mp-unit-price {
+        font-size: 1.2rem;
+        white-space: nowrap;
     }
 }

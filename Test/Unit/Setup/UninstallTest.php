@@ -49,4 +49,30 @@ class UninstallTest extends TestCase
         (new Uninstall($factory, $this->createMock(ModuleDataSetupInterface::class)))
             ->uninstall($setup, $this->createMock(ModuleContextInterface::class));
     }
+
+    public function testAttributesRemovedBeforeForeignKeyChecksAreDisabled(): void
+    {
+        $calls = [];
+        $eavSetup = $this->createMock(EavSetup::class);
+        $eavSetup->method('removeAttribute')->willReturnCallback(function () use (&$calls, $eavSetup) {
+            $calls[] = 'removeAttribute';
+
+            return $eavSetup;
+        });
+        $factory = $this->createMock(EavSetupFactory::class);
+        $factory->method('create')->willReturn($eavSetup);
+        $setup = $this->createMock(SchemaSetupInterface::class);
+        $setup->method('getConnection')->willReturn($this->createMock(AdapterInterface::class));
+        $setup->method('getTable')->willReturnArgument(0);
+        $setup->method('startSetup')->willReturnCallback(function () use (&$calls, $setup) {
+            $calls[] = 'startSetup';
+
+            return $setup;
+        });
+
+        (new Uninstall($factory, $this->createMock(ModuleDataSetupInterface::class)))
+            ->uninstall($setup, $this->createMock(ModuleContextInterface::class));
+
+        $this->assertSame(['removeAttribute', 'removeAttribute', 'removeAttribute', 'startSetup'], $calls);
+    }
 }

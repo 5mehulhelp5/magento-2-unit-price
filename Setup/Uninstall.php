@@ -56,12 +56,12 @@ class Uninstall implements UninstallInterface
      */
     public function uninstall(SchemaSetupInterface $setup, ModuleContextInterface $context)
     {
-        $setup->startSetup();
-
         $eavSetup = $this->eavSetupFactory->create(['setup' => $this->moduleDataSetup]);
         foreach ([Data::ATTR_QTY, Data::ATTR_TYPE, Data::ATTR_ENABLED] as $code) {
             $eavSetup->removeAttribute(Product::ENTITY, $code);
         }
+
+        $setup->startSetup();
 
         $connection = $setup->getConnection();
         $connection->delete(
