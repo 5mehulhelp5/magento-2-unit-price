@@ -67,6 +67,9 @@ class ChildResolver
         if (!isset($this->map[$parentId])) {
             $this->preload([$parentId], (int) $product->getStoreId());
         }
+        if (!$this->hasCompleteChild($parentId)) {
+            return null;
+        }
         $best = null;
         $bestPrice = null;
         foreach ($this->lowestPriceProvider->getProducts($product) as $child) {
@@ -98,6 +101,21 @@ class ChildResolver
         foreach ($todo as $id) {
             $this->map[$id] = $this->map[$id] ?? [];
         }
+    }
+
+    /**
+     * @param int $parentId
+     * @return bool
+     */
+    private function hasCompleteChild($parentId)
+    {
+        foreach ($this->map[$parentId] ?? [] as $data) {
+            if ($data['enabled'] && $data['qty'] && $data['code']) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -164,7 +182,8 @@ class ChildResolver
             && $connection->tableColumnExists($entity, 'created_in')
             && $connection->tableColumnExists($entity, 'updated_in');
         $current = static function ($alias) {
-            return ' AND ' . $alias . '.created_in <= UNIX_TIMESTAMP() AND ' . $alias . '.updated_in > UNIX_TIMESTAMP()';
+            return ' AND ' . $alias . '.created_in <= UNIX_TIMESTAMP()'
+                . ' AND ' . $alias . '.updated_in > UNIX_TIMESTAMP()';
         };
 
         $select = $connection->select()

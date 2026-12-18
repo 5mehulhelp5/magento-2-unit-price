@@ -199,7 +199,10 @@ class ChildResolverTest extends TestCase
 
     public function testLowestPriceChildPicksCheapestAndPreloadsLazily(): void
     {
-        $this->connection->expects($this->once())->method('fetchAll');
+        $this->rows = [['parent_id' => 10, 'product_id' => 11, 'qty' => '500.0000', 'type' => '1', 'enabled' => '1']];
+        $this->connection->expects($this->once())->method('fetchAll')->willReturnCallback(function () {
+            return $this->rows;
+        });
         $parent = $this->createStub(Product::class);
         $parent->method('getId')->willReturn(10);
         $parent->method('getStoreId')->willReturn(1);
@@ -285,6 +288,27 @@ class ChildResolverTest extends TestCase
     {
         $this->expectException(\Error::class);
         $this->resolver->getLowestPriceChild(null);
+    }
+
+    public function testLowestPriceChildSkipsLookupWhenNoChildHasUnitData(): void
+    {
+        $this->rows = [
+            ['parent_id' => 10, 'product_id' => 11, 'qty' => null, 'type' => null, 'enabled' => null],
+            ['parent_id' => 10, 'product_id' => 12, 'qty' => '500.0000', 'type' => '1', 'enabled' => '0'],
+            ['parent_id' => 10, 'product_id' => 13, 'qty' => '500.0000', 'type' => null, 'enabled' => '1'],
+        ];
+        $parent = $this->createStub(Product::class);
+        $parent->method('getId')->willReturn(10);
+        $parent->method('getStoreId')->willReturn(1);
+        $called = false;
+        $this->provider->method('getProducts')->willReturnCallback(function () use (&$called) {
+            $called = true;
+
+            return [];
+        });
+
+        $this->assertNull($this->resolver->getLowestPriceChild($parent));
+        $this->assertFalse($called);
     }
 
     public function testLowestPriceChildNullWithoutChildren(): void

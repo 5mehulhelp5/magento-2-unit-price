@@ -38,7 +38,8 @@ if (!$data) {
 $productId = (int) $product->getId();
 $default = (string) ($data['texts']['default'] ?? '');
 ?>
-<div class="<?= $escaper->escapeHtmlAttr(\Mageplaza\UnitPrice\Model\Formatter::CSS_CLASS) ?>" data-role="mp-unit-price" data-product-id="<?= (int) $productId ?>"
+<div class="<?= $escaper->escapeHtmlAttr(\Mageplaza\UnitPrice\Model\Formatter::CSS_CLASS) ?>"
+     data-role="mp-unit-price" data-product-id="<?= (int) $productId ?>"
      data-mp-config="<?= $escaper->escapeHtmlAttr(json_encode($data)) ?>"
      x-data="mpUnitPriceConfigurable"
      x-text="text"

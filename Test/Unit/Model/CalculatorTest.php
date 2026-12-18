@@ -911,4 +911,3 @@ class CalculatorTest extends TestCase
         $this->assertNull($method->invoke($this->makeCalculator($this->helper), $product));
     }
 }
-
