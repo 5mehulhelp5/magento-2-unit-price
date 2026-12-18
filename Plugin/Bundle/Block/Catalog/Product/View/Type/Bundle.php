@@ -38,6 +38,11 @@ class Bundle
     private const TYPE_SIMPLE = 'simple';
 
     /**
+     * @var array
+     */
+    private $dataCache = [];
+
+    /**
      * @param Data $helper
      * @param Unit $unit
      * @param ReferenceUnitResolver $referenceResolver
@@ -75,7 +80,11 @@ class Bundle
             if (!is_array($config)) {
                 return $result;
             }
-            $data = $this->buildData($subject, $storeId);
+            $key = (int) $subject->getProduct()->getId() . '_' . $storeId;
+            if (!array_key_exists($key, $this->dataCache)) {
+                $this->dataCache[$key] = $this->buildData($subject, $storeId);
+            }
+            $data = $this->dataCache[$key];
             if ($data === null) {
                 return $result;
             }
@@ -83,7 +92,10 @@ class Bundle
 
             return $this->json->serialize($config);
         } catch (\Throwable $e) {
-            $this->logger->debug('Unit price bundle json failed: ' . $e->getMessage());
+            $this->logger->debug(
+                'Mageplaza_UnitPrice Bundle::afterGetJsonConfig: ' . $e->getMessage(),
+                ['exception' => $e]
+            );
 
             return $result;
         }

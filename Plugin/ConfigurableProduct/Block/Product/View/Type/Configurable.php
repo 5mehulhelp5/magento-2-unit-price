@@ -34,6 +34,8 @@ use Psr\Log\LoggerInterface;
 
 class Configurable
 {
+    public const SKIP_FLAG = 'mp_unit_price_skip';
+
     /**
      * @param Data $helper
      * @param Calculator $calculator
@@ -64,6 +66,9 @@ class Configurable
     public function afterGetJsonConfig(Subject $subject, $result)
     {
         try {
+            if ($subject->getData(self::SKIP_FLAG)) {
+                return $result;
+            }
             $storeId = (int) $this->storeManager->getStore()->getId();
             if (!$this->helper->isEnabled($storeId)) {
                 return $result;
@@ -88,7 +93,10 @@ class Configurable
 
             return $this->json->serialize($config);
         } catch (\Throwable $e) {
-            $this->logger->debug('Unit price configurable json failed: ' . $e->getMessage());
+            $this->logger->debug(
+                'Mageplaza_UnitPrice Configurable::afterGetJsonConfig: ' . $e->getMessage(),
+                ['exception' => $e]
+            );
 
             return $result;
         }

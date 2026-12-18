@@ -27,4 +27,7 @@
     <event name="catalog_product_collection_load_after">
         <observer name="mp_unit_price_preload_listing_loaded" instance="Mageplaza\UnitPrice\Observer\PreloadListing"/>
     </event>
+    <event name="hyva_config_generate_before">
+        <observer name="mp_unit_price_hyva_config_generate_before" instance="Mageplaza\UnitPrice\Observer\Hyva\ConfigGenerateBefore"/>
+    </event>
 </config>

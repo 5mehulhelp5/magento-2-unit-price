@@ -31,7 +31,6 @@ use Magento\Framework\EntityManager\MetadataPool;
 use Magento\ImportExport\Model\Import;
 use Mageplaza\UnitPrice\Helper\Data;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 class Validator
 {
@@ -134,8 +133,11 @@ class Validator
 
                 return false;
             }
-        } catch (Throwable $e) {
-            $this->logger->debug($e->getMessage());
+        } catch (\Throwable $e) {
+            $this->logger->debug(
+                'Mageplaza_UnitPrice Validator::afterIsAttributeValid: ' . $e->getMessage(),
+                ['exception' => $e]
+            );
         }
 
         return $result;

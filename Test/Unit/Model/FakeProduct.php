@@ -65,7 +65,15 @@ class FakeProduct extends DataObject
     {
         $this->typeInstanceCalls++;
 
-        return null;
+        return new class {
+            /**
+             * @return array
+             */
+            public function getOptionsIds()
+            {
+                return [];
+            }
+        };
     }
 
     /**

@@ -78,7 +78,10 @@ class FinalPriceBox
 
             return $result . $html;
         } catch (\Throwable $e) {
-            $this->logger->debug('Unit price price box failed: ' . $e->getMessage());
+            $this->logger->debug(
+                'Mageplaza_UnitPrice FinalPriceBox::afterToHtml: ' . $e->getMessage(),
+                ['exception' => $e]
+            );
 
             return $result;
         }

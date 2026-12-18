@@ -28,7 +28,6 @@ use Mageplaza\UnitPrice\Model\Formatter;
 use Mageplaza\UnitPrice\Model\Unit;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 
 class FormatterTest extends TestCase
 {
@@ -54,8 +53,7 @@ class FormatterTest extends TestCase
         $this->formatter = new Formatter(
             $currency,
             new Unit(),
-            $escaper,
-            $this->createMock(LoggerInterface::class)
+            $escaper
         );
     }
 
@@ -93,7 +91,7 @@ class FormatterTest extends TestCase
     {
         $r = new UnitPriceResult(8.0, null, 'incl', 1.0, 'kg', 'EUR');
         $this->assertSame(
-            '<div class="mp-unit-price" data-role="mp-unit-price" data-product-id="42">€8.00 / 1 kg</div>',
+            '<div class="mp-unit-price text-sm text-gray-600" data-role="mp-unit-price" data-product-id="42">€8.00 / 1 kg</div>',
             $this->formatter->toHtml($r, 42)
         );
     }
@@ -102,7 +100,7 @@ class FormatterTest extends TestCase
     {
         $this->assertSame('', $this->formatter->toHtml(null, 42));
         $this->assertSame(
-            '<div class="mp-unit-price" data-role="mp-unit-price" data-product-id="42"></div>',
+            '<div class="mp-unit-price text-sm text-gray-600" data-role="mp-unit-price" data-product-id="42"></div>',
             $this->formatter->toHtml(null, 42, true)
         );
     }
@@ -113,6 +111,17 @@ class FormatterTest extends TestCase
         $html = $this->formatter->toHtml($r, 1);
         $this->assertStringNotContainsString('<b>', $html);
         $this->assertStringNotContainsString('<i>', $html);
+    }
+
+    public function testToInlineHtml(): void
+    {
+        $r = new UnitPriceResult(8.0, null, 'incl', 1.0, 'kg', 'EUR');
+        $this->assertSame(
+            '<span class="mp-unit-price text-sm text-gray-600" style="display:block" data-role="mp-unit-price" data-product-id="42">'
+            . '€8.00 / 1 kg</span>',
+            $this->formatter->toInlineHtml($r, 42)
+        );
+        $this->assertSame('', $this->formatter->toInlineHtml(null, 42));
     }
 
     public function testFormatSnapshot(): void
@@ -150,23 +159,24 @@ class FormatterTest extends TestCase
         $this->assertSame('', $this->formatter->formatSnapshot($json, 1));
     }
 
-    public function testFormatThrowableGivesEmptyString(): void
+    public function testFormatThrowablePropagatesToBoundary(): void
     {
-        $this->assertSame('', $this->formatter->format(null));
+        $this->expectException(\Error::class);
+        $this->formatter->format(null);
     }
 
-    public function testToHtmlThrowableGivesEmptyString(): void
+    public function testToHtmlThrowablePropagatesToBoundary(): void
     {
         $escaper = $this->createMock(Escaper::class);
         $escaper->method('escapeHtml')->willThrowException(new \RuntimeException('boom'));
         $formatter = new Formatter(
             $this->createMock(PriceCurrencyInterface::class),
             new Unit(),
-            $escaper,
-            $this->createMock(LoggerInterface::class)
+            $escaper
         );
         $r = new UnitPriceResult(8.0, null, 'incl', 1.0, 'kg', 'EUR');
-        $this->assertSame('', $formatter->toHtml($r, 5));
+        $this->expectException(\RuntimeException::class);
+        $formatter->toHtml($r, 5);
     }
 
     public function testFormatReturnsPlainTextNotEscaped(): void

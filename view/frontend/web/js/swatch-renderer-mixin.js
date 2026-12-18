@@ -36,7 +36,7 @@ define([
                 try {
                     this._mpUpdateUnitPrice();
                 } catch (e) {
-                    // The unit price must never break the product page or the listing.
+                    console.error('Mageplaza_UnitPrice:', e);
                 }
             },
 

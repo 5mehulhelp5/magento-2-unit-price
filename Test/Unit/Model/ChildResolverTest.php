@@ -38,7 +38,6 @@ use Mageplaza\UnitPrice\Model\Unit;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 
 class ChildResolverTest extends TestCase
 {
@@ -118,8 +117,7 @@ class ChildResolverTest extends TestCase
             $resource,
             $pool,
             $eav,
-            new Unit(),
-            $this->createStub(LoggerInterface::class)
+            new Unit()
         );
     }
 
@@ -245,7 +243,7 @@ class ChildResolverTest extends TestCase
         );
     }
 
-    public function testFailedPreloadIsRetriedAndNotMarkedLoaded(): void
+    public function testFailedPreloadPropagatesAndIsNotMarkedLoaded(): void
     {
         $calls = 0;
         $connection = $this->createMock(AdapterInterface::class);
@@ -271,17 +269,22 @@ class ChildResolverTest extends TestCase
             $resource,
             $pool,
             $eav,
-            new Unit(),
-            $this->createStub(LoggerInterface::class)
+            new Unit()
         );
-        $resolver->preload([10], 1);
         $r = new \ReflectionProperty(ChildResolver::class, 'map');
+        try {
+            $resolver->preload([10], 1);
+            $this->fail('Exception expected');
+        } catch (\RuntimeException $e) {
+            $this->assertSame('db down', $e->getMessage());
+        }
         $this->assertArrayNotHasKey(10, $r->getValue($resolver));
     }
 
-    public function testLowestPriceChildThrowableGivesNull(): void
+    public function testLowestPriceChildThrowablePropagatesToBoundary(): void
     {
-        $this->assertNull($this->resolver->getLowestPriceChild(null));
+        $this->expectException(\Error::class);
+        $this->resolver->getLowestPriceChild(null);
     }
 
     public function testLowestPriceChildNullWithoutChildren(): void

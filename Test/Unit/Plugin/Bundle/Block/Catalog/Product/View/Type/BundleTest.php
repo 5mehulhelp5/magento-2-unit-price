@@ -83,6 +83,7 @@ class BundleTest extends TestCase
         $storeManager = $this->createMock(StoreManagerInterface::class);
         $storeManager->method('getStore')->willReturn($store);
         $this->subject = $this->createMock(Subject::class);
+        $this->subject->method('getProduct')->willReturn(new DataObject(['id' => 10]));
 
         $this->plugin = new Bundle(
             $this->helper,
@@ -282,5 +283,12 @@ class BundleTest extends TestCase
             $storeManager,
             $this->createMock(LoggerInterface::class)
         );
+    }
+
+    public function testSecondCallReusesCachedData(): void
+    {
+        $this->subject->expects($this->once())->method('getOptions')->willReturn([]);
+        $this->plugin->afterGetJsonConfig($this->subject, '{"bundleId":10}');
+        $this->plugin->afterGetJsonConfig($this->subject, '{"bundleId":10}');
     }
 }

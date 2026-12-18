@@ -64,7 +64,10 @@ class MarkUnitDataLoaded implements ObserverInterface
                 }
             }
         } catch (\Throwable $e) {
-            $this->logger->debug('Unit price mark loaded failed: ' . $e->getMessage());
+            $this->logger->debug(
+                'Mageplaza_UnitPrice MarkUnitDataLoaded::execute: ' . $e->getMessage(),
+                ['exception' => $e]
+            );
         }
     }
 }

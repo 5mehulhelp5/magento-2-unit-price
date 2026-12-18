@@ -66,7 +66,10 @@ class CartTotalRepository
                 $this->applyToItem($totalsItem, $quote);
             }
         } catch (\Throwable $e) {
-            $this->logger->debug('Unit price cart totals failed: ' . $e->getMessage());
+            $this->logger->debug(
+                'Mageplaza_UnitPrice CartTotalRepository::afterGet: ' . $e->getMessage(),
+                ['exception' => $e]
+            );
         }
 
         return $result;
@@ -79,18 +82,14 @@ class CartTotalRepository
      */
     private function applyToItem($totalsItem, $quote)
     {
-        try {
-            $text = '';
-            $quoteItem = $quote->getItemById($totalsItem->getItemId());
-            if ($quoteItem) {
-                $unitPrice = $this->calculator->calculateForQuoteItem($quoteItem);
-                $text = $unitPrice === null ? '' : $this->formatter->format($unitPrice);
-            }
-            $extension = $totalsItem->getExtensionAttributes() ?: $this->extensionFactory->create();
-            $extension->setMpUnitPrice($text);
-            $totalsItem->setExtensionAttributes($extension);
-        } catch (\Throwable $e) {
-            $this->logger->debug('Unit price totals item failed: ' . $e->getMessage());
+        $text = '';
+        $quoteItem = $quote->getItemById($totalsItem->getItemId());
+        if ($quoteItem) {
+            $unitPrice = $this->calculator->calculateForQuoteItem($quoteItem);
+            $text = $unitPrice === null ? '' : $this->formatter->format($unitPrice);
         }
+        $extension = $totalsItem->getExtensionAttributes() ?: $this->extensionFactory->create();
+        $extension->setMpUnitPrice($text);
+        $totalsItem->setExtensionAttributes($extension);
     }
 }

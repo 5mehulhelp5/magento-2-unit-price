@@ -221,4 +221,12 @@ class ConfigurableTest extends TestCase
             $this->createMock(LoggerInterface::class)
         );
     }
+
+    public function testHyvaSkipFlagReturnsOriginal(): void
+    {
+        $this->subject->method('getData')->with('mp_unit_price_skip')->willReturn(true);
+        $this->subject->expects($this->never())->method('getAllowProducts');
+
+        $this->assertSame('{"a":1}', $this->plugin->afterGetJsonConfig($this->subject, '{"a":1}'));
+    }
 }

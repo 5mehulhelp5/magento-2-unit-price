@@ -72,7 +72,10 @@ class ProductUnitPrice implements ResolverInterface
 
             return $this->toArray($result, $storeId);
         } catch (\Throwable $e) {
-            $this->logger->debug('Unit price GraphQL product failed: ' . $e->getMessage());
+            $this->logger->debug(
+                'Mageplaza_UnitPrice ProductUnitPrice::resolve: ' . $e->getMessage(),
+                ['exception' => $e]
+            );
 
             return null;
         }

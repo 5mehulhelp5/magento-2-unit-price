@@ -51,7 +51,10 @@ class CaptureSnapshot implements ObserverInterface
                 $this->orderSnapshot->capture($quote, $order);
             }
         } catch (\Throwable $e) {
-            $this->logger->debug('Unit price snapshot observer failed: ' . $e->getMessage());
+            $this->logger->debug(
+                'Mageplaza_UnitPrice CaptureSnapshot::execute: ' . $e->getMessage(),
+                ['exception' => $e]
+            );
         }
     }
 }

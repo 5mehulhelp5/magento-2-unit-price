@@ -31,7 +31,6 @@ use Mageplaza\UnitPrice\Model\OrderSnapshot;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 
 class OrderSnapshotTest extends TestCase
 {
@@ -48,7 +47,7 @@ class OrderSnapshotTest extends TestCase
     protected function setUp(): void
     {
         $this->calculator = $this->createMock(Calculator::class);
-        $this->snapshot = new OrderSnapshot($this->calculator, $this->createMock(LoggerInterface::class));
+        $this->snapshot = new OrderSnapshot($this->calculator);
     }
 
     /**
@@ -188,7 +187,7 @@ class OrderSnapshotTest extends TestCase
         $this->assertNull($item->getAdditionalData());
     }
 
-    public function testCaptureOneItemFailureDoesNotStopOthers()
+    public function testCaptureItemFailurePropagatesToBoundary()
     {
         $first = $this->orderItem(5, null);
         $second = $this->orderItem(6, null);
@@ -204,20 +203,18 @@ class OrderSnapshotTest extends TestCase
             }
         );
 
+        $this->expectException(\RuntimeException::class);
         $this->snapshot->capture($quote, $order);
-
-        $this->assertNull($first->getAdditionalData());
-        $this->assertStringContainsString('mp_unit_price', $second->getAdditionalData());
     }
 
-    public function testCaptureNeverThrows()
+    public function testCaptureOutsideItemLoopPropagatesToBoundary()
     {
         $quote = $this->createMock(Quote::class);
         $quote->method('getAllItems')->willThrowException(new \RuntimeException('boom'));
         $order = $this->createMock(Order::class);
 
+        $this->expectException(\RuntimeException::class);
         $this->snapshot->capture($quote, $order);
-        $this->addToAssertionCount(1);
     }
 
     public function testReadReturnsResult()

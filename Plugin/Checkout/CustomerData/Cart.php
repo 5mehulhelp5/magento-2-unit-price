@@ -23,6 +23,7 @@ namespace Mageplaza\UnitPrice\Plugin\Checkout\CustomerData;
 
 use Magento\Checkout\CustomerData\Cart as CartSection;
 use Magento\Framework\Escaper;
+use Mageplaza\UnitPrice\Model\Formatter;
 use Psr\Log\LoggerInterface;
 
 class Cart
@@ -58,12 +59,15 @@ class Cart
                     continue;
                 }
                 $result['items'][$key]['product_price'] = $price
-                    . '<div class="mp-unit-price" ' . self::MARKER . ' data-product-id="'
+                    . '<div class="' . Formatter::CSS_CLASS . '" ' . self::MARKER . ' data-product-id="'
                     . (int) ($itemData['product_id'] ?? 0) . '">'
                     . $this->escaper->escapeHtml($text) . '</div>';
             }
         } catch (\Throwable $e) {
-            $this->logger->debug('Unit price mini cart section failed: ' . $e->getMessage());
+            $this->logger->debug(
+                'Mageplaza_UnitPrice CustomerData\\Cart::afterGetSectionData: ' . $e->getMessage(),
+                ['exception' => $e]
+            );
         }
 
         return $result;

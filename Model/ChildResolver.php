@@ -28,7 +28,6 @@ use Magento\Eav\Model\Config as EavConfig;
 use Magento\Framework\App\ResourceConnection;
 use Magento\Framework\EntityManager\MetadataPool;
 use Mageplaza\UnitPrice\Helper\Data;
-use Psr\Log\LoggerInterface;
 
 class ChildResolver
 {
@@ -48,15 +47,13 @@ class ChildResolver
      * @param MetadataPool $metadataPool
      * @param EavConfig $eavConfig
      * @param Unit $unit
-     * @param LoggerInterface $logger
      */
     public function __construct(
         private LowestPriceOptionsProviderInterface $lowestPriceProvider,
         private ResourceConnection $resource,
         private MetadataPool $metadataPool,
         private EavConfig $eavConfig,
-        private Unit $unit,
-        private LoggerInterface $logger
+        private Unit $unit
     ) {
     }
 
@@ -66,27 +63,21 @@ class ChildResolver
      */
     public function getLowestPriceChild($product)
     {
-        try {
-            $parentId = (int) $product->getId();
-            if (!isset($this->map[$parentId])) {
-                $this->preload([$parentId], (int) $product->getStoreId());
-            }
-            $best = null;
-            $bestPrice = null;
-            foreach ($this->lowestPriceProvider->getProducts($product) as $child) {
-                $price = (float) $child->getPriceInfo()->getPrice('final_price')->getAmount()->getValue();
-                if ($best === null || $price < $bestPrice) {
-                    $best = $child;
-                    $bestPrice = $price;
-                }
-            }
-
-            return $best;
-        } catch (\Throwable $e) {
-            $this->logger->debug('Unit price lowest price child failed: ' . $e->getMessage());
-
-            return null;
+        $parentId = (int) $product->getId();
+        if (!isset($this->map[$parentId])) {
+            $this->preload([$parentId], (int) $product->getStoreId());
         }
+        $best = null;
+        $bestPrice = null;
+        foreach ($this->lowestPriceProvider->getProducts($product) as $child) {
+            $price = (float) $child->getPriceInfo()->getPrice('final_price')->getAmount()->getValue();
+            if ($best === null || $price < $bestPrice) {
+                $best = $child;
+                $bestPrice = $price;
+            }
+        }
+
+        return $best;
     }
 
     /**
@@ -103,16 +94,9 @@ class ChildResolver
         if (!$todo) {
             return;
         }
-        try {
-            $this->load($todo);
-            foreach ($todo as $id) {
-                $this->map[$id] = $this->map[$id] ?? [];
-            }
-        } catch (\Throwable $e) {
-            foreach ($todo as $id) {
-                unset($this->map[$id]);
-            }
-            $this->logger->debug('Unit price child preload failed: ' . $e->getMessage());
+        $this->load($todo);
+        foreach ($todo as $id) {
+            $this->map[$id] = $this->map[$id] ?? [];
         }
     }
 
@@ -122,13 +106,7 @@ class ChildResolver
      */
     public function getChildUnitData($childId)
     {
-        try {
-            return $this->byChild[(int) $childId] ?? null;
-        } catch (\Throwable $e) {
-            $this->logger->debug('Unit price child data failed: ' . $e->getMessage());
-
-            return null;
-        }
+        return $this->byChild[(int) $childId] ?? null;
     }
 
     /**
@@ -136,21 +114,6 @@ class ChildResolver
      * @return array|null
      */
     public function getBundleNetContent(array $selections)
-    {
-        try {
-            return $this->computeBundleNetContent($selections);
-        } catch (\Throwable $e) {
-            $this->logger->debug('Unit price bundle net content failed: ' . $e->getMessage());
-
-            return null;
-        }
-    }
-
-    /**
-     * @param array $selections
-     * @return array|null
-     */
-    private function computeBundleNetContent(array $selections)
     {
         if (!$selections) {
             return null;

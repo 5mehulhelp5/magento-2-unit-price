@@ -57,20 +57,20 @@ class CartItems
         }
         try {
             $quote = $this->checkoutSession->getQuote();
+            $data = $result;
+            foreach ($data as $index => $itemData) {
+                $data[$index] = $this->addUnitPrice($quote, $itemData);
+            }
+
+            return $data;
         } catch (\Throwable $e) {
-            $this->logger->debug('Unit price Hyva checkout: ' . $e->getMessage());
+            $this->logger->debug(
+                'Mageplaza_UnitPrice CartItems::afterGetQuoteItemData: ' . $e->getMessage(),
+                ['exception' => $e]
+            );
 
             return $result;
         }
-        foreach ($result as $index => $itemData) {
-            try {
-                $result[$index] = $this->addUnitPrice($quote, $itemData);
-            } catch (\Throwable $e) {
-                $this->logger->debug('Unit price Hyva checkout item: ' . $e->getMessage());
-            }
-        }
-
-        return $result;
     }
 
     /**

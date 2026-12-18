@@ -56,4 +56,25 @@
             </argument>
         </arguments>
     </virtualType>
+    <type name="Magento\Sales\Block\Adminhtml\Order\Invoice\View\Items">
+        <plugin name="mp_unit_price_items_header" type="Mageplaza\UnitPrice\Plugin\Adminhtml\ItemsHeader"/>
+    </type>
+    <type name="Magento\Sales\Block\Adminhtml\Order\Invoice\Create\Items">
+        <plugin name="mp_unit_price_items_header" type="Mageplaza\UnitPrice\Plugin\Adminhtml\ItemsHeader"/>
+    </type>
+    <type name="Magento\Sales\Block\Adminhtml\Order\Creditmemo\View\Items">
+        <plugin name="mp_unit_price_items_header" type="Mageplaza\UnitPrice\Plugin\Adminhtml\ItemsHeader"/>
+    </type>
+    <type name="Magento\Sales\Block\Adminhtml\Order\Creditmemo\Create\Items">
+        <plugin name="mp_unit_price_items_header" type="Mageplaza\UnitPrice\Plugin\Adminhtml\ItemsHeader"/>
+    </type>
+    <type name="Magento\Sales\Block\Adminhtml\Items\Renderer\DefaultRenderer">
+        <plugin name="mp_unit_price_items_cell" type="Mageplaza\UnitPrice\Plugin\Adminhtml\ItemsCell"/>
+    </type>
+    <type name="Magento\Sales\Block\Adminhtml\Order\View\Items">
+        <plugin name="mp_unit_price_order_view_columns" type="Mageplaza\UnitPrice\Plugin\Adminhtml\OrderViewColumns"/>
+    </type>
+    <type name="Magento\Sales\Block\Adminhtml\Order\View\Items\Renderer\DefaultRenderer">
+        <plugin name="mp_unit_price_order_view_columns" type="Mageplaza\UnitPrice\Plugin\Adminhtml\OrderViewColumns"/>
+    </type>
 </config>

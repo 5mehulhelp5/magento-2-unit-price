@@ -61,7 +61,7 @@ class RendererTest extends TestCase
         $item = new DataObject(['product_id' => 7]);
         $unit = new UnitPriceResult(8.0, null, 'incl', 1.0, 'kg', 'EUR');
         $this->calculator->expects($this->once())->method('calculateForQuoteItem')->willReturn($unit);
-        $this->formatter->method('toHtml')->with($unit, 7)->willReturn('<div>U</div>');
+        $this->formatter->method('toInlineHtml')->with($unit, 7)->willReturn('<div>U</div>');
 
         $this->assertSame(
             '<span>price</span><div>U</div>',

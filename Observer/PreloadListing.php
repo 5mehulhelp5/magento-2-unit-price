@@ -73,7 +73,10 @@ class PreloadListing implements ObserverInterface
             unset($this->pending[$collection]);
             $this->preload($collection);
         } catch (\Throwable $e) {
-            $this->logger->debug('Unit price listing preload failed: ' . $e->getMessage());
+            $this->logger->debug(
+                'Mageplaza_UnitPrice PreloadListing::execute: ' . $e->getMessage(),
+                ['exception' => $e]
+            );
         }
     }
 

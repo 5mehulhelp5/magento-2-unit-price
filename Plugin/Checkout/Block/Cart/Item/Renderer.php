@@ -55,9 +55,12 @@ class Renderer
                 return $result;
             }
 
-            return $result . $this->formatter->toHtml($unitPrice, (int) $item->getProductId());
+            return $result . $this->formatter->toInlineHtml($unitPrice, (int) $item->getProductId());
         } catch (\Throwable $e) {
-            $this->logger->debug('Unit price cart page failed: ' . $e->getMessage());
+            $this->logger->debug(
+                'Mageplaza_UnitPrice Renderer::afterGetUnitPriceHtml: ' . $e->getMessage(),
+                ['exception' => $e]
+            );
 
             return $result;
         }

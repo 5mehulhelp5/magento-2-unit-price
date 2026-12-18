@@ -64,7 +64,7 @@ class CartTest extends TestCase
         ]]);
 
         $this->assertSame(
-            '<span>€4.00</span><div class="mp-unit-price" data-role="mp-unit-price" data-product-id="5">'
+            '<span>€4.00</span><div class="mp-unit-price text-sm text-gray-600" data-role="mp-unit-price" data-product-id="5">'
             . '€8.00 / 1 kg</div>',
             $result['items'][0]['product_price']
         );
@@ -94,5 +94,25 @@ class CartTest extends TestCase
     {
         $this->assertSame(['items' => []], $this->section(['items' => []]));
         $this->assertSame(['subtotal' => 1], $this->section(['subtotal' => 1]));
+    }
+
+    public function testThrowableKeepsResultAndIsLogged()
+    {
+        $escaper = $this->createMock(Escaper::class);
+        $escaper->method('escapeHtml')->willThrowException(new \Error('boom'));
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->once())->method('debug')->with(
+            $this->stringStartsWith('Mageplaza_UnitPrice '),
+            $this->callback(function ($context) {
+                return $context['exception'] instanceof \Error;
+            })
+        );
+        $plugin = new Cart($escaper, $logger);
+        $items = [['product_id' => 5, 'product_price' => 'a', 'mp_unit_price' => 'x']];
+
+        $this->assertSame(
+            ['items' => $items],
+            $plugin->afterGetSectionData($this->createMock(CartSection::class), ['items' => $items])
+        );
     }
 }

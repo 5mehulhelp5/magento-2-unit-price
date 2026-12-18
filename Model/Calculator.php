@@ -29,7 +29,6 @@ use Magento\Framework\Pricing\PriceCurrencyInterface;
 use Magento\Tax\Model\Config as TaxConfig;
 use Mageplaza\UnitPrice\Helper\Data;
 use Mageplaza\UnitPrice\Model\Data\UnitPriceResult;
-use Psr\Log\LoggerInterface;
 
 class Calculator
 {
@@ -47,7 +46,6 @@ class Calculator
      * @param ChildResolver $childResolver
      * @param PriceCurrencyInterface $priceCurrency
      * @param TaxConfig $taxConfig
-     * @param LoggerInterface $logger
      * @param CatalogHelper $catalogHelper
      * @param ProductResource $productResource
      */
@@ -58,7 +56,6 @@ class Calculator
         private ChildResolver $childResolver,
         private PriceCurrencyInterface $priceCurrency,
         private TaxConfig $taxConfig,
-        private LoggerInterface $logger,
         private CatalogHelper $catalogHelper,
         private ProductResource $productResource
     ) {
@@ -74,21 +71,15 @@ class Calculator
      */
     public function calculate($priceInclTax, $priceExclTax, $netQty, $unitCode, $storeId)
     {
-        try {
-            return $this->compute(
-                (float) $priceInclTax,
-                (float) $priceExclTax,
-                (float) $netQty,
-                (string) $unitCode,
-                (int) $storeId,
-                $this->getCatalogMode($storeId),
-                $this->getCurrencyCode($storeId)
-            );
-        } catch (\Throwable $e) {
-            $this->logger->debug('Unit price calculate failed: ' . $e->getMessage());
-
-            return null;
-        }
+        return $this->compute(
+            (float) $priceInclTax,
+            (float) $priceExclTax,
+            (float) $netQty,
+            (string) $unitCode,
+            (int) $storeId,
+            $this->getCatalogMode($storeId),
+            $this->getCurrencyCode($storeId)
+        );
     }
 
     /**
@@ -99,37 +90,31 @@ class Calculator
      */
     public function calculateForProduct($product, $storeId, $withBundle = false)
     {
-        try {
-            $storeId = (int) $storeId;
-            $type = $product->getTypeId();
-            if (!in_array($type, [self::TYPE_SIMPLE, self::TYPE_CONFIGURABLE, self::TYPE_BUNDLE], true)) {
-                return null;
-            }
-            if ($type === self::TYPE_BUNDLE && !$withBundle) {
-                return null;
-            }
-            if (!$this->helper->isEnabled($storeId)) {
-                return null;
-            }
-            if ($type === self::TYPE_CONFIGURABLE) {
-                $child = $this->childResolver->getLowestPriceChild($product);
-                if (!$child || $child->getTypeId() !== self::TYPE_SIMPLE) {
-                    return null;
-                }
-                $data = $this->childResolver->getChildUnitData($child->getId()) ?? $this->readUnitData($child);
-
-                return $this->forSimpleData($child, $data, $storeId);
-            }
-            if ($type === self::TYPE_BUNDLE) {
-                return $this->calculateForBundleProduct($product, $storeId);
-            }
-
-            return $this->forSimpleData($product, $this->readUnitData($product), $storeId);
-        } catch (\Throwable $e) {
-            $this->logger->debug('Unit price calculateForProduct failed: ' . $e->getMessage());
-
+        $storeId = (int) $storeId;
+        $type = $product->getTypeId();
+        if (!in_array($type, [self::TYPE_SIMPLE, self::TYPE_CONFIGURABLE, self::TYPE_BUNDLE], true)) {
             return null;
         }
+        if ($type === self::TYPE_BUNDLE && !$withBundle) {
+            return null;
+        }
+        if (!$this->helper->isEnabled($storeId)) {
+            return null;
+        }
+        if ($type === self::TYPE_CONFIGURABLE) {
+            $child = $this->childResolver->getLowestPriceChild($product);
+            if (!$child || $child->getTypeId() !== self::TYPE_SIMPLE) {
+                return null;
+            }
+            $data = $this->childResolver->getChildUnitData($child->getId()) ?? $this->readUnitData($child);
+
+            return $this->forSimpleData($child, $data, $storeId);
+        }
+        if ($type === self::TYPE_BUNDLE) {
+            return $this->calculateForBundleProduct($product, $storeId);
+        }
+
+        return $this->forSimpleData($product, $this->readUnitData($product), $storeId);
     }
 
     /**
@@ -138,88 +123,82 @@ class Calculator
      */
     public function calculateForQuoteItem($item)
     {
-        try {
-            if ($item->getParentItem()) {
-                return null;
-            }
-            $quote = $item->getQuote();
-            $storeId = (int) ($quote ? $quote->getStoreId() : $item->getStoreId());
-            $product = $item->getProduct();
-            $type = $product->getTypeId();
-            if (!in_array($type, [self::TYPE_SIMPLE, self::TYPE_CONFIGURABLE, self::TYPE_BUNDLE], true)) {
-                return null;
-            }
-            if (!$this->helper->isEnabled($storeId)) {
-                return null;
-            }
-            $currency = $quote && $quote->getQuoteCurrencyCode()
-                ? (string) $quote->getQuoteCurrencyCode() : $this->getCurrencyCode($storeId);
-            $mode = $this->getCartMode($storeId);
-            $qty = (float) $item->getQty();
-            if ($qty <= 0) {
-                return null;
-            }
+        if ($item->getParentItem()) {
+            return null;
+        }
+        $quote = $item->getQuote();
+        $storeId = (int) ($quote ? $quote->getStoreId() : $item->getStoreId());
+        $product = $item->getProduct();
+        $type = $product->getTypeId();
+        if (!in_array($type, [self::TYPE_SIMPLE, self::TYPE_CONFIGURABLE, self::TYPE_BUNDLE], true)) {
+            return null;
+        }
+        if (!$this->helper->isEnabled($storeId)) {
+            return null;
+        }
+        $currency = $quote && $quote->getQuoteCurrencyCode()
+            ? (string) $quote->getQuoteCurrencyCode() : $this->getCurrencyCode($storeId);
+        $mode = $this->getCartMode($storeId);
+        $qty = (float) $item->getQty();
+        if ($qty <= 0) {
+            return null;
+        }
 
-            if ($type === self::TYPE_BUNDLE) {
-                $content = $this->getBundleItemContent($item, $qty);
-                if ($content === null) {
-                    return null;
-                }
-                [$incl, $excl] = $this->getRowPrices($item, $qty);
-                $unitBase = (float) $item->getBaseRowTotal() / $qty;
-
-                return $this->computeForItem(
-                    $item,
-                    $product,
-                    $incl,
-                    $excl,
-                    $unitBase,
-                    $content['qty'],
-                    $content['unit'],
-                    $storeId,
-                    $mode,
-                    $currency
-                );
-            }
-
-            $source = $product;
-            if ($type === self::TYPE_CONFIGURABLE) {
-                $children = $item->getChildren();
-                $childItem = $children ? reset($children) : null;
-                if (!$childItem) {
-                    return null;
-                }
-                $source = $childItem->getProduct();
-                if ($source->getTypeId() !== self::TYPE_SIMPLE) {
-                    return null;
-                }
-            }
-            $data = $this->readUnitData($source);
-            if ($data === null) {
+        if ($type === self::TYPE_BUNDLE) {
+            $content = $this->getBundleItemContent($item, $qty);
+            if ($content === null) {
                 return null;
             }
-            $incl = (float) $item->getPriceInclTax();
-            if ($incl <= 0) {
-                $incl = (float) $item->getRowTotalInclTax() / $qty;
-            }
+            [$incl, $excl] = $this->getRowPrices($item, $qty);
+            $unitBase = (float) $item->getBaseRowTotal() / $qty;
 
             return $this->computeForItem(
                 $item,
                 $product,
                 $incl,
-                $this->getItemPriceExcl($item, $storeId, $currency),
-                (float) $item->getPrice(),
-                $data['qty'],
-                $data['code'],
+                $excl,
+                $unitBase,
+                $content['qty'],
+                $content['unit'],
                 $storeId,
                 $mode,
                 $currency
             );
-        } catch (\Throwable $e) {
-            $this->logger->debug('Unit price calculateForQuoteItem failed: ' . $e->getMessage());
+        }
 
+        $source = $product;
+        if ($type === self::TYPE_CONFIGURABLE) {
+            $children = $item->getChildren();
+            $childItem = $children ? reset($children) : null;
+            if (!$childItem) {
+                return null;
+            }
+            $source = $childItem->getProduct();
+            if ($source->getTypeId() !== self::TYPE_SIMPLE) {
+                return null;
+            }
+        }
+        $data = $this->readUnitData($source);
+        if ($data === null) {
             return null;
         }
+        $incl = (float) $item->getPriceInclTax();
+        if ($incl <= 0) {
+            $incl = (float) $item->getRowTotalInclTax() / $qty;
+        }
+
+        return $this->computeForItem(
+            $item,
+            $product,
+            $incl,
+            $this->getItemPriceExcl($item, $storeId, $currency),
+            (float) $item->getPrice(),
+            $data['qty'],
+            $data['code'],
+            $storeId,
+            $mode,
+            $currency
+        );
     }
 
     /**

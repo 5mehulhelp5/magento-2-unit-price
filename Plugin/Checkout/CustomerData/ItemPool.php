@@ -64,7 +64,10 @@ class ItemPool
             }
             $result['mp_unit_price'] = $text;
         } catch (\Throwable $e) {
-            $this->logger->debug('Unit price mini cart failed: ' . $e->getMessage());
+            $this->logger->debug(
+                'Mageplaza_UnitPrice ItemPool::afterGetItemData: ' . $e->getMessage(),
+                ['exception' => $e]
+            );
         }
 
         return $result;

@@ -24,21 +24,20 @@ namespace Mageplaza\UnitPrice\Model;
 use Magento\Framework\Escaper;
 use Magento\Framework\Pricing\PriceCurrencyInterface;
 use Mageplaza\UnitPrice\Model\Data\UnitPriceResult;
-use Psr\Log\LoggerInterface;
 
 class Formatter
 {
+    public const CSS_CLASS = 'mp-unit-price text-sm text-gray-600';
+
     /**
      * @param PriceCurrencyInterface $priceCurrency
      * @param Unit $unit
      * @param Escaper $escaper
-     * @param LoggerInterface $logger
      */
     public function __construct(
         private PriceCurrencyInterface $priceCurrency,
         private Unit $unit,
-        private Escaper $escaper,
-        private LoggerInterface $logger
+        private Escaper $escaper
     ) {
     }
 
@@ -48,22 +47,6 @@ class Formatter
      * @return string
      */
     public function format($result, $storeId = null)
-    {
-        try {
-            return $this->buildText($result, $storeId);
-        } catch (\Throwable $e) {
-            $this->logger->debug('Unit price format failed: ' . $e->getMessage());
-
-            return '';
-        }
-    }
-
-    /**
-     * @param UnitPriceResult $result
-     * @param int|null $storeId
-     * @return string
-     */
-    private function buildText($result, $storeId)
     {
         $price = $this->formatAmount($result->getValue(), $result->getCurrencyCode(), $storeId);
         $qty = $this->formatQty($result->getRefQty());
@@ -90,19 +73,28 @@ class Formatter
      */
     public function toHtml($result, $productId, $placeholder = false)
     {
-        try {
-            if ($result === null && !$placeholder) {
-                return '';
-            }
-            $text = $result === null ? '' : $this->format($result);
-
-            return '<div class="mp-unit-price" data-role="mp-unit-price" data-product-id="'
-                . (int) $productId . '">' . $this->escaper->escapeHtml($text) . '</div>';
-        } catch (\Throwable $e) {
-            $this->logger->debug('Unit price toHtml failed: ' . $e->getMessage());
-
+        if ($result === null && !$placeholder) {
             return '';
         }
+        $text = $result === null ? '' : $this->format($result);
+
+        return '<div class="' . self::CSS_CLASS . '" data-role="mp-unit-price" data-product-id="'
+            . (int) $productId . '">' . $this->escaper->escapeHtml($text) . '</div>';
+    }
+
+    /**
+     * @param UnitPriceResult|null $result
+     * @param int $productId
+     * @return string
+     */
+    public function toInlineHtml($result, $productId)
+    {
+        if ($result === null) {
+            return '';
+        }
+
+        return '<span class="' . self::CSS_CLASS . '" style="display:block" data-role="mp-unit-price" data-product-id="'
+            . (int) $productId . '">' . $this->escaper->escapeHtml($this->format($result)) . '</span>';
     }
 
     /**
@@ -112,22 +104,16 @@ class Formatter
      */
     public function formatSnapshot($json, $storeId)
     {
-        try {
-            if (!is_string($json) || $json === '') {
-                return '';
-            }
-            $data = json_decode($json);
-            if (!$data instanceof \stdClass) {
-                return '';
-            }
-            $result = UnitPriceResult::fromSnapshot($data);
-
-            return $result === null ? '' : $this->format($result, $storeId);
-        } catch (\Throwable $e) {
-            $this->logger->debug('Unit price snapshot format failed: ' . $e->getMessage());
-
+        if (!is_string($json) || $json === '') {
             return '';
         }
+        $data = json_decode($json);
+        if (!$data instanceof \stdClass) {
+            return '';
+        }
+        $result = UnitPriceResult::fromSnapshot($data);
+
+        return $result === null ? '' : $this->format($result, $storeId);
     }
 
     /**

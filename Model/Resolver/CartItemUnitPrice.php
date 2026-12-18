@@ -78,7 +78,10 @@ class CartItemUnitPrice implements ResolverInterface
                 'label' => $label,
             ];
         } catch (\Throwable $e) {
-            $this->logger->debug('Unit price GraphQL cart item failed: ' . $e->getMessage());
+            $this->logger->debug(
+                'Mageplaza_UnitPrice CartItemUnitPrice::resolve: ' . $e->getMessage(),
+                ['exception' => $e]
+            );
 
             return null;
         }

@@ -441,4 +441,25 @@ class ValidatorTest extends TestCase
             $this->assertSame([self::PAIR_MSG], array_map('strval', $subject->getMessages()));
         }
     }
+
+    public function testThrowableKeepsCoreResultAndIsLogged()
+    {
+        $resource = $this->createMock(ResourceConnection::class);
+        $resource->method('getConnection')->willThrowException(new \RuntimeException('db down'));
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->once())->method('debug')->with(
+            $this->stringStartsWith('Mageplaza_UnitPrice '),
+            $this->callback(function ($context) {
+                return $context['exception'] instanceof \RuntimeException;
+            })
+        );
+        $attribute = $this->createMock(AbstractAttribute::class);
+        $attribute->method('getId')->willReturn(7);
+        $eav = $this->createMock(EavConfig::class);
+        $eav->method('getAttribute')->willReturn($attribute);
+        $plugin = new Validator($logger, $resource, $eav, $this->createMock(MetadataPool::class));
+        $row = ['sku' => 'a', 'mp_unit_qty' => '5', 'mp_unit_type' => 'kg'];
+
+        $this->assertTrue($plugin->afterIsAttributeValid($this->createSubject(), true, 'mp_unit_qty', [], $row));
+    }
 }

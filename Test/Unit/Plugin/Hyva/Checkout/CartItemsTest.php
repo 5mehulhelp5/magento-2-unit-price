@@ -159,7 +159,7 @@ class CartItemsTest extends TestCase
         $this->assertSame([], $this->plugin->afterGetQuoteItemData(new \stdClass(), []));
     }
 
-    public function testExceptionPerItemKeepsOtherItems(): void
+    public function testExceptionReturnsOriginalResult(): void
     {
         $first = $this->item();
         $second = $this->item();
@@ -176,10 +176,10 @@ class CartItemsTest extends TestCase
         );
         $this->formatter->method('format')->willReturn('x');
 
-        $result = $this->plugin->afterGetQuoteItemData(new \stdClass(), [['item_id' => 1], ['item_id' => 2]]);
+        $original = [['item_id' => 1], ['item_id' => 2]];
+        $result = $this->plugin->afterGetQuoteItemData(new \stdClass(), $original);
 
-        $this->assertArrayNotHasKey('options', $result[0]);
-        $this->assertCount(1, $result[1]['options']);
+        $this->assertSame($original, $result);
     }
 
     public function testSessionFailureReturnsOriginal(): void

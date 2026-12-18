@@ -86,10 +86,14 @@ define([
                 var result = this._super(),
                     priceBox;
 
-                if (!this._mpBound) {
-                    this._mpBound = true;
-                    priceBox = $(this.options.priceBoxSelector, this.element);
-                    priceBox.on('priceUpdated.mpUnitPrice', this._mpUpdateUnitPrice.bind(this));
+                try {
+                    if (!this._mpBound) {
+                        this._mpBound = true;
+                        priceBox = $(this.options.priceBoxSelector, this.element);
+                        priceBox.on('priceUpdated.mpUnitPrice', this._mpUpdateUnitPrice.bind(this));
+                    }
+                } catch (e) {
+                    console.error('Mageplaza_UnitPrice:', e);
                 }
 
                 return result;
@@ -117,7 +121,7 @@ define([
                         target.text(this._mpBuildText(config, data));
                     }
                 } catch (e) {
-                    // The unit price must never break the product page.
+                    console.error('Mageplaza_UnitPrice:', e);
                 }
             },
 

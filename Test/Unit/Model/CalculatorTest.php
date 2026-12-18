@@ -38,7 +38,6 @@ use Mageplaza\UnitPrice\Model\Unit;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 
 class CalculatorTest extends TestCase
 {
@@ -136,7 +135,6 @@ class CalculatorTest extends TestCase
             $this->childResolver,
             $priceCurrency,
             $this->taxConfig,
-            $this->createStub(LoggerInterface::class),
             $this->catalogHelper(),
             $this->productResource ?? $this->createStub(ProductResource::class)
         );
@@ -446,13 +444,12 @@ class CalculatorTest extends TestCase
             $this->createStub(\Magento\Framework\App\ResourceConnection::class),
             $this->createStub(\Magento\Framework\EntityManager\MetadataPool::class),
             $this->createStub(\Magento\Eav\Model\Config::class),
-            new Unit(),
-            $this->createStub(LoggerInterface::class)
+            new Unit()
         );
         $base = $this->makeCalculator($this->helper);
         $unit = new Unit();
 
-        return new class($this->helper, $unit, new ReferenceUnitResolver($this->helper, $unit), $this->childResolver, $this->readPriceCurrency($base), $this->taxConfig, $this->createStub(LoggerInterface::class), $this->catalogHelper(), $this->createStub(ProductResource::class), $selections, $stubAmounts) extends Calculator {
+        return new class($this->helper, $unit, new ReferenceUnitResolver($this->helper, $unit), $this->childResolver, $this->readPriceCurrency($base), $this->taxConfig, $this->catalogHelper(), $this->createStub(ProductResource::class), $selections, $stubAmounts) extends Calculator {
             /**
              * @var array|null
              */
@@ -463,9 +460,9 @@ class CalculatorTest extends TestCase
              */
             private $stubAmounts;
 
-            public function __construct($h, $u, $r, $c, $p, $t, $l, $ch, $pr, $fixed, $stubAmounts)
+            public function __construct($h, $u, $r, $c, $p, $t, $ch, $pr, $fixed, $stubAmounts)
             {
-                parent::__construct($h, $u, $r, $c, $p, $t, $l, $ch, $pr);
+                parent::__construct($h, $u, $r, $c, $p, $t, $ch, $pr);
                 $this->fixed = $fixed;
                 $this->stubAmounts = $stubAmounts;
             }
@@ -593,12 +590,11 @@ class CalculatorTest extends TestCase
         $this->assertSame(35.52, $r->getValue());
     }
 
-    public function testProductThrowableGivesNull(): void
+    public function testProductThrowablePropagatesToBoundary(): void
     {
-        $this->assertNull($this->calculator->calculateForProduct(null, 1));
+        $this->expectException(\Error::class);
+        $this->calculator->calculateForProduct(null, 1);
     }
-
-    // ---- calculateForQuoteItem() -------------------------------------------------------------------------
 
     /**
      * @param FakeProduct $product
@@ -881,11 +877,11 @@ class CalculatorTest extends TestCase
         $this->assertNull($this->calculator->calculateForQuoteItem($this->item($this->product('simple', $data))));
     }
 
-    public function testQuoteItemThrowableGivesNull(): void
+    public function testQuoteItemThrowablePropagatesToBoundary(): void
     {
-        $this->assertNull($this->calculator->calculateForQuoteItem(new DataObject()));
+        $this->expectException(\Error::class);
+        $this->calculator->calculateForQuoteItem(new DataObject());
     }
-    // ---- unit data not loaded on the product (grouped child in cart) ---------------------------------------
 
     public function testMissingUnitDataIsReadFromResource(): void
     {
