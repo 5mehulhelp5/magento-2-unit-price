@@ -1,0 +1,99 @@
+<?php
+/**
+ * Mageplaza
+ *
+ * NOTICE OF LICENSE
+ *
+ * This source file is subject to the Mageplaza.com license that is
+ * available through the world-wide-web at this URL:
+ * https://www.mageplaza.com/LICENSE.txt
+ *
+ * DISCLAIMER
+ *
+ * Do not edit or add to this file if you wish to upgrade this extension to newer
+ * version in the future.
+ *
+ * @category    Mageplaza
+ * @package     Mageplaza_UnitPrice
+ * @copyright   Copyright (c) Mageplaza (https://www.mageplaza.com/)
+ * @license     https://www.mageplaza.com/LICENSE.txt
+ */
+
+use Hyva\Theme\Model\ViewModelRegistry;
+use Hyva\Theme\ViewModel\HyvaCsp;
+use Magento\Catalog\Block\Product\View;
+use Magento\Framework\Escaper;
+use Mageplaza\UnitPrice\ViewModel\UnitPrice;
+
+/** @var View $block */
+/** @var Escaper $escaper */
+/** @var ViewModelRegistry $viewModels */
+/** @var UnitPrice $viewModel */
+$viewModel = $block->getData('view_model');
+$product = $block->getProduct();
+$data = $viewModel->getConfigurableData($product);
+if (!$data) {
+    return;
+}
+$productId = (int) $product->getId();
+$default = (string) ($data['texts']['default'] ?? '');
+?>
+<div class="<?= $escaper->escapeHtmlAttr(\Mageplaza\UnitPrice\Model\Formatter::CSS_CLASS) ?>" data-role="mp-unit-price" data-product-id="<?= (int) $productId ?>"
+     data-mp-config="<?= $escaper->escapeHtmlAttr(json_encode($data)) ?>"
+     x-data="mpUnitPriceConfigurable"
+     x-text="text"
+     @configurable-selection-changed.window="onSelectionChanged"><?= $escaper->escapeHtml($default) ?></div>
+<script>
+    (() => {
+        let lastDetail = null;
+        window.addEventListener('configurable-selection-changed', (event) => {
+            lastDetail = event.detail;
+        });
+        const register = () => Alpine.data('mpUnitPriceConfigurable', () => ({
+            text: '',
+            texts: {},
+            prices: {},
+            init() {
+                try {
+                    const config = JSON.parse(this.$el.dataset.mpConfig || '{}');
+                    this.texts = config.texts || {};
+                    this.prices = config.prices || {};
+                    this.productId = this.$el.dataset.productId;
+                    this.text = this.texts['default'] || '';
+                    if (lastDetail) {
+                        this.onSelectionChanged({detail: lastDetail});
+                    }
+                } catch (e) {
+                    console.error('Mageplaza_UnitPrice:', e);
+                }
+            },
+
+            onSelectionChanged(event) {
+                try {
+                    const detail = event.detail || {};
+                    if (detail.productId && String(detail.productId) !== this.productId) {
+                        return;
+                    }
+                    const candidates = Object.values(detail.candidates || {}).map(String);
+                    if (candidates.length === 1) {
+                        this.text = this.texts[candidates[0]] || '';
+                        return;
+                    }
+                    const childId = this.cheapest(candidates);
+                    this.text = childId ? (this.texts[childId] || '') : (this.texts['default'] || '');
+                } catch (e) {
+                    console.error('Mageplaza_UnitPrice:', e);
+                }
+            },
+            cheapest(candidates) {
+                return candidates.reduce((best, id) => {
+                    return best === '' || (this.prices[id] ?? Infinity) < (this.prices[best] ?? Infinity) ? id : best;
+                }, '');
+            }
+        }));
+        window.addEventListener('alpine:init', register, {once: true});
+    })();
+</script>
+<?php if (class_exists(HyvaCsp::class)): ?>
+    <?php $viewModels->require(HyvaCsp::class)->registerInlineScript() ?>
+<?php endif; ?>

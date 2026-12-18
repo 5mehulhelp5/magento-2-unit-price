@@ -1,0 +1,176 @@
+<?php
+/**
+ * Mageplaza
+ *
+ * NOTICE OF LICENSE
+ *
+ * This source file is subject to the Mageplaza.com license that is
+ * available through the world-wide-web at this URL:
+ * https://www.mageplaza.com/LICENSE.txt
+ *
+ * DISCLAIMER
+ *
+ * Do not edit or add to this file if you wish to upgrade this extension to newer
+ * version in the future.
+ *
+ * @category    Mageplaza
+ * @package     Mageplaza_UnitPrice
+ * @copyright   Copyright (c) Mageplaza (https://www.mageplaza.com/)
+ * @license     https://www.mageplaza.com/LICENSE.txt
+ */
+
+use Hyva\Theme\Model\ViewModelRegistry;
+use Hyva\Theme\ViewModel\HyvaCsp;
+use Magento\Bundle\Block\Catalog\Product\View\Type\Bundle;
+use Magento\Framework\Escaper;
+
+/** @var Bundle $block */
+/** @var Escaper $escaper */
+/** @var ViewModelRegistry $viewModels */
+
+$source = $block->getLayout()->getBlock('product.info.bundle.options') ?: $block;
+$config = json_decode((string) $source->getJsonConfig(), true);
+$data = is_array($config) ? ($config['mpUnitPrice'] ?? null) : null;
+if (!$data) {
+    return;
+}
+
+$selectionMap = [];
+foreach ($config['options'] ?? [] as $optionId => $option) {
+    foreach ($option['selections'] ?? [] as $selectionId => $selection) {
+        $selectionMap[$optionId][(string) $selection['optionId']] = (string) $selectionId;
+    }
+}
+$jsConfig = ['data' => $data, 'map' => $selectionMap, 'productId' => (int) $config['bundleId']];
+?>
+<div class="hidden" aria-hidden="true"
+     data-mp-config="<?= $escaper->escapeHtmlAttr(json_encode($jsConfig)) ?>"
+     x-data="mpUnitPriceBundle"
+     @update-bundle-option-selection.window="onSelection"
+     @update-product-final-price.window="onFinalPrice"
+     @update-product-base-price.window="onBasePrice"></div>
+<script>
+    (() => {
+        const last = {selection: null, finalPrice: null, basePrice: null};
+        window.addEventListener('update-bundle-option-selection', (event) => {
+            last.selection = event.detail;
+        });
+        window.addEventListener('update-product-final-price', (event) => {
+            last.finalPrice = event;
+        });
+        window.addEventListener('update-product-base-price', (event) => {
+            last.basePrice = event;
+        });
+        const register = () => Alpine.data('mpUnitPriceBundle', () => ({
+            data: {},
+            map: {},
+            productId: '',
+            selection: null,
+            finalPrice: 0,
+            basePrice: 0,
+            init() {
+                try {
+                    const config = JSON.parse(this.$el.dataset.mpConfig || '{}');
+                    this.data = config.data || {};
+                    this.map = config.map || {};
+                    this.productId = String(config.productId || '');
+                    if (last.finalPrice) {
+                        this.onFinalPrice(last.finalPrice);
+                    }
+                    if (last.basePrice) {
+                        this.onBasePrice(last.basePrice);
+                    }
+                    if (last.selection) {
+                        this.onSelection({detail: last.selection});
+                    }
+                } catch (e) {
+                    console.error('Mageplaza_UnitPrice:', e);
+                }
+            },
+            onSelection(event) {
+                this.selection = event.detail || [];
+                this.update();
+            },
+            onFinalPrice(event) {
+                this.finalPrice = Number(event.detail) || 0;
+                this.update();
+            },
+            onBasePrice(event) {
+                const detail = event.detail;
+                this.basePrice = Number(detail && typeof detail === 'object' ? detail.basePrice : detail) || 0;
+                this.update();
+            },
+            update() {
+                try {
+                    if (this.selection === null) {
+                        return;
+                    }
+                    const target = document.querySelector(
+                        '[data-role="mp-unit-price"][data-product-id="' + this.productId + '"]'
+                    );
+                    if (target) {
+                        target.textContent = this.buildText();
+                    }
+                } catch (e) {
+                    console.error('Mageplaza_UnitPrice:', e);
+                }
+            },
+
+            sumFactor() {
+                let sum = 0;
+                let any = false;
+                const chosen = {};
+                for (const option of this.selection) {
+                    chosen[String(option.optionId)] = option.products || [];
+                }
+                for (const required of this.data.required || []) {
+                    if (!(chosen[String(required)] || []).length) {
+                        return 0;
+                    }
+                }
+                for (const [optionId, products] of Object.entries(chosen)) {
+                    for (const product of products) {
+                        const selectionId = (this.map[optionId] || {})[String(product.id)];
+                        const factor = selectionId === undefined ? undefined : this.data.selections[selectionId];
+                        if (factor === null || factor === undefined) {
+                            return 0;
+                        }
+                        any = true;
+                        sum += factor * (parseFloat(product.qty) || 0);
+                    }
+                }
+                return any ? sum : 0;
+            },
+            buildText() {
+                const sum = this.sumFactor();
+                const refQty = parseFloat(this.data.refQty);
+                if (!sum || (this.data.group === 'piece' && Math.abs(sum * refQty - 1) < 1e-9)) {
+                    return '';
+                }
+                const main = this.finalPrice;
+                if (main <= 0) {
+                    return '';
+                }
+                const round = (value) => Math.round((value + Number.EPSILON) * 100) / 100;
+                const both = this.data.taxMode === 'both';
+                const values = [round(main / sum)];
+                if (both) {
+                    values.push(round(this.basePrice / sum));
+                }
+                const map = [
+                    hyva.formatPrice(values[0]),
+                    this.data.refQty,
+                    this.data.refUnitLabel,
+                    both ? hyva.formatPrice(values[1]) : ''
+                ];
+                return (both ? this.data.patternBoth : this.data.pattern).replace(/%(\d)/g, (m, n) => {
+                    return map[+n - 1] === undefined ? m : map[+n - 1];
+                });
+            }
+        }));
+        window.addEventListener('alpine:init', register, {once: true});
+    })();
+</script>
+<?php if (class_exists(HyvaCsp::class)): ?>
+    <?php $viewModels->require(HyvaCsp::class)->registerInlineScript() ?>
+<?php endif; ?>

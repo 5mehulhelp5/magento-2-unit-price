@@ -1,0 +1,45 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Mageplaza
+ *
+ * NOTICE OF LICENSE
+ *
+ * This source file is subject to the Mageplaza.com license that is
+ * available through the world-wide-web at this URL:
+ * https://www.mageplaza.com/LICENSE.txt
+ *
+ * DISCLAIMER
+ *
+ * Do not edit or add to this file if you wish to upgrade this extension to newer
+ * version in the future.
+ *
+ * @category    Mageplaza
+ * @package     Mageplaza_UnitPrice
+ * @copyright   Copyright (c) Mageplaza (https://www.mageplaza.com/)
+ * @license     https://www.mageplaza.com/LICENSE.txt
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceBlock name="order_items">
+            <arguments>
+                <argument name="columns" xsi:type="array">
+                    <item name="mp_unit_price" xsi:type="string" translate="true">Unit Price</item>
+                </argument>
+            </arguments>
+            <block class="Magento\Backend\Block\Template" name="column_mp_unit_price" template="Mageplaza_UnitPrice::order/view/column/unit_price.phtml" group="column">
+                <arguments>
+                    <argument name="view_model" xsi:type="object">Mageplaza\UnitPrice\ViewModel\UnitPrice</argument>
+                </arguments>
+            </block>
+        </referenceBlock>
+        <referenceBlock name="default_order_items_renderer">
+            <arguments>
+                <argument name="columns" xsi:type="array">
+                    <item name="mp_unit_price" xsi:type="string" translate="false">col-mp-unit-price</item>
+                </argument>
+            </arguments>
+        </referenceBlock>
+    </body>
+</page>
